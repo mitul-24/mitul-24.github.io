@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GATE 2027 Preparation</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#1e293b; --card-hover:#273449; --text:#e2e8f0; --muted:#94a3b8;
+    --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --bad:#f87171; --border:#334155;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+  header{padding:20px 16px 8px;text-align:center}
+  header h1{margin:0;font-size:1.6rem}
+  header p{margin:6px 0 0;color:var(--muted);font-size:.95rem}
+  main{max-width:900px;margin:0 auto;padding:16px}
+  .crumbs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px;color:var(--muted);font-size:.9rem}
+  .crumbs button{background:none;border:none;color:var(--accent);cursor:pointer;font-size:.9rem;padding:0}
+  .crumbs button:hover{text-decoration:underline}
+  h2{margin:0 0 14px;font-size:1.2rem}
+  .subtitle{margin:-6px 0 14px;color:var(--muted);font-size:.9rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+  .card{display:block;width:100%;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;text-align:left;
+        color:var(--text);cursor:pointer;font-size:1rem;transition:.15s;text-decoration:none}
+  .card:hover,.card:focus-visible{background:var(--card-hover);border-color:var(--accent);outline:none}
+  .card small{display:block;color:var(--muted);margin-top:4px;font-size:.82rem}
+  .cardwrap{display:flex;flex-direction:column;gap:6px}
+  .qstatus{font-size:.85rem;padding:0 4px}
+  .qstatus .tag{font-weight:700}
+  .qstatus.prog .tag{color:var(--warn)}
+  .qstatus.done .tag{color:var(--ok)}
+  .qstatus .sc{color:var(--text)}
+  .qstatus .ct{color:var(--muted)}
+  .back,.btn{margin-bottom:14px;background:var(--card);color:var(--text);border:1px solid var(--border);
+        border-radius:8px;padding:8px 14px;cursor:pointer;font-size:.9rem}
+  .back:hover,.btn:hover:not(:disabled){border-color:var(--accent)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.primary{background:var(--accent);color:#04202e;border-color:var(--accent);font-weight:600;margin:0}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap}
+  .note{background:#1e293b;border-left:4px solid var(--accent);padding:10px 14px;border-radius:6px;color:var(--muted);font-size:.9rem;margin-bottom:16px}
+  .empty{background:var(--card);border:1px dashed var(--border);padding:24px;border-radius:12px;color:var(--muted);text-align:center}
+  .section-title{margin:18px 0 8px;color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.06em}
+
+  /* ---- section navigation + headings (answer key page) ---- */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+  .chip{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:999px;
+        padding:6px 14px;cursor:pointer;font-size:.85rem}
+  .chip:hover{border-color:var(--accent);color:var(--accent)}
+  .sec-head{margin:30px 0 4px;padding-top:14px;border-top:1px solid var(--border);scroll-margin-top:12px}
+  .sec-head h3{margin:0;font-size:1.1rem;color:var(--accent)}
+  .sec-head span{display:block;margin-top:2px;color:var(--muted);font-size:.85rem}
+
+  /* ---- answer key tiles ---- */
+  .qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+  .q{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 8px;color:var(--text);
+     cursor:pointer;text-align:center;min-height:96px;transition:.15s;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .q:hover,.q:focus-visible{border-color:var(--accent);outline:none}
+  .q .num{font-weight:600}
+  .q .mk{font-size:.8rem;color:var(--accent)}
+  .q .neg{font-size:.72rem;color:var(--muted)}
+  .q .neg.warn{color:var(--warn)}
+  .q .ans{margin-top:4px;font-size:.95rem;font-weight:700;color:var(--ok);word-break:break-word}
+  .q .ans[hidden]{display:none}
+  .q[aria-pressed="true"]{background:#0b3b34;border-color:var(--ok)}
+
+  /* ---- live score (top-right corner) ---- */
+  .score{position:fixed;top:10px;right:10px;z-index:50;background:#0b1220;border:1px solid var(--accent);
+         border-radius:12px;padding:8px 14px;text-align:right;box-shadow:0 4px 18px rgba(0,0,0,.45)}
+  .score .s-val{font-size:1.5rem;font-weight:700;color:var(--accent)}
+  .score .s-max{color:var(--muted);font-size:.9rem}
+  .score .s-sub{font-size:.75rem;color:var(--muted);margin-top:2px}
+  .score .s-sub .g{color:var(--ok)} .score .s-sub .r{color:var(--bad)}
+  .score .s-state{font-size:.75rem;font-weight:700;margin-top:2px}
+  .score .s-state.prog{color:var(--warn)} .score .s-state.done{color:var(--ok)} .score .s-state.new{color:var(--muted)}
+
+  /* ---- quiz question cards ---- */
+  .qcard{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px}
+  .qcard.resume{border-color:var(--warn)}
+  .qhead{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;margin-bottom:10px}
+  .qhead .n{font-weight:700}
+  .qhead .m{color:var(--accent);font-size:.85rem}
+  .qhead .ng{color:var(--muted);font-size:.78rem}
+  .qhead .ng.warn{color:var(--warn)}
+  .qhead .st{margin-left:auto;font-size:.82rem;color:var(--muted)}
+  .st.good{color:var(--ok)} .st.bad{color:var(--bad)}
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opt{min-width:56px;padding:10px 16px;border-radius:10px;border:1px solid var(--border);background:#0f172a;
+       color:var(--text);cursor:pointer;font-size:1rem;font-weight:600;transition:.12s}
+  .opt:hover:not(:disabled){border-color:var(--accent)}
+  .opt[aria-pressed="true"]{border-color:var(--accent);background:#0c2a3b}
+  .opt:disabled{cursor:default;color:var(--text);opacity:1}
+  .opt.right{background:#0b3b34;border-color:var(--ok);color:var(--ok)}
+  .opt.wrong{background:#3b1414;border-color:var(--bad);color:var(--bad)}
+  .natrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .natrow input{background:#0f172a;border:1px solid var(--border);color:var(--text);border-radius:8px;
+                padding:9px 12px;font-size:1rem;width:170px}
+  .natrow input:focus{outline:none;border-color:var(--accent)}
+  .natrow input:disabled{opacity:.8}
+  .fb{margin-top:10px;font-size:.9rem;min-height:1.2em}
+  .fb.good{color:var(--ok)} .fb.bad{color:var(--bad)} .fb.hint{color:var(--warn)}
+</style>
+</head>
+<body>
+<header>
+  <h1>GATE 2027 Preparation</h1>
+  <p>Previous-year answer keys and practice quizzes</p>
+</header>
+<main id="app"></main>
+
+<script>
+/* ================= DATA ================= */
+const SUBJECTS = [
+  {id:"DA", name:"Data Science and Artificial Intelligence", short:"DA", years:[2026, 2025, 2024]},
+  {id:"XE", name:"Engineering Sciences", short:"XE", years:[2026, 2025, 2024, 2023, 2022, 2021]}   // newest first
+];
+
+/* Section names for papers that have sections (used by XE). */
+const SECTION_INFO = {
+  XE: {
+    "GA":   {name:"General Aptitude",                    req:"Compulsory"},
+    "XE-A": {name:"Engineering Mathematics",             req:"Compulsory"},
+    "XE-B": {name:"Fluid Mechanics",                     req:"Optional"},
+    "XE-C": {name:"Materials Science",                   req:"Optional"},
+    "XE-D": {name:"Solid Mechanics",                     req:"Optional"},
+    "XE-E": {name:"Thermodynamics",                      req:"Optional"},
+    "XE-F": {name:"Polymer Science and Engineering",     req:"Optional"},
+    "XE-G": {name:"Food Technology",                     req:"Optional"},
+    "XE-H": {name:"Atmospheric and Oceanic Sciences",    req:"Optional"}
+  }
+};
+
+/* Question paper files. Key = subject id, then year. Path is relative to index.html. */
+const PAPERS = {
+  DA: {
+    2026: "DA_26_EXAM.pdf",
+    2025: "DA_25_EXAM.pdf",
+    2024: "DA_24_EXAM.pdf"
+  },
+  XE: {
+    2026: "XE_26_EXAM.pdf",
+    2025: "XE_25_EXAM.pdf",
+    2024: "XE_24_EXAM.pdf",
+    2023: "XE_23_EXAM.pdf",
+    2022: "XE_22_EXAM.pdf",
+    2021: "XE_21_EXAM.pdf"
+  }
+};
+
+/* ANSWER KEYS
+   Format A (single paper, e.g. DA): { segments: [ [type, "answers"], ... ] }
+       marks are set by question number (see markOf below).
+   Format B (paper with sections, e.g. XE): { sections: [ {id, segments: [ [type, marks, "answers"], ... ]}, ... ] }
+       question numbers restart at Q1 in every section.
+   Tokens are space-separated. MSQ options use ";" (A;C). NAT ranges use "~" (8.90~9.10). MTA = marks to all. */
+const KEYS = {
+  DA: {
+    2026: { session: 8, segments: [
+      ["MCQ","B B A C D A B D C C"],
+      ["MCQ","B C C C D B A D C A B A"],
+      ["MSQ","B A;B;C A;B A;B B;D A;C"],
+      ["NAT","8.90~9.10 2 10 195 10 0.34~0.36 1"],
+      ["MCQ","D D B C D A D A A A C"],
+      ["MSQ","A;B B;C;D B;C;D B;D A A;D A;B;C B;C"],
+      ["NAT","6.90~7.10 135 0.76~0.78 8 2~3 3 4 10 0 0.08~0.12 1"]
+    ]},
+    2025: { session: 5, segments: [
+      ["MCQ","A B C A C B B A C A"],
+      ["MCQ","C B C A A C C D A A A A A"],
+      ["MSQ","A;B;C B;D C;D C A;B A;C B;D"],
+      ["NAT","0.25 0.5 3 0.285~0.287 0.39~0.41"],
+      ["MCQ","B D A C A A A C C C D B"],
+      ["MSQ","A;C C;D A;B B;C;D A;D B;C A;C B;C B;C B;D A;C;D"],
+      ["NAT","0 100 66.6~66.7 1 160 24 75"]
+    ]},
+    2024: { session: 1, segments: [
+      ["MCQ","D A B B B D A B A A"],
+      ["MCQ","A A B A A A D C D B B A D C C C B"],
+      ["MSQ","A;B;C B;C;D"],
+      ["NAT","0 3 17 0.24 42 0"],
+      ["MCQ","C A D C A C A A C B"],
+      ["MSQ","A;B;D A;C B;D B;C;D A;B B;D A;B;C A;D A;C A;B"],
+      ["NAT","0.125 0.2 0.25 MTA 0.5 55 0.12~0.13 5 0.125 0.062~0.063"]
+    ]}
+  },
+
+  XE: {
+    /* ---------- 2026 (Session 1) ---------- */
+    2026: { session: 1, sections: [
+      {id:"GA", segments:[
+        ["MCQ",1,"D C B D C"],
+        ["MCQ",2,"A B B C A"]
+      ]},
+      {id:"XE-A", segments:[
+        ["MCQ",1,"C D A"],
+        ["MSQ",1,"C;D A;B"],
+        ["NAT",1,"256 0.90~1.10"],
+        ["MCQ",2,"C"],
+        ["MSQ",2,"A;C"],
+        ["NAT",2,"3 1.45~1.55"]
+      ]},
+      {id:"XE-B", segments:[
+        ["MCQ",1,"B D D C B C C"],
+        ["MSQ",1,"A;D"],
+        ["NAT",1,"0.9~1.1"],
+        ["MCQ",2,"D A A A C"],
+        ["MSQ",2,"A;C A;C;D"],
+        ["NAT",2,"1.410~1.430 2.30~2.60 0.08~0.10 0.030~0.040 2 0.17~0.19"]
+      ]},
+      {id:"XE-E", segments:[
+        ["MCQ",1,"C B C D D"],
+        ["MSQ",1,"B;C A;B"],
+        ["NAT",1,"3.70~4.20 57.00~63.00"],
+        ["MCQ",2,"C D C"],
+        ["MSQ",2,"C;D"],
+        ["NAT",2,"5.50~6.50 408.00~453.00 5000.00~5030.00 226.50~229.00 6.30~6.60 3.30~3.70 740.00~800.00 440.00~480.00 6.50~6.80"]
+      ]},
+      {id:"XE-G", segments:[
+        ["MCQ",1,"D C B C B B"],
+        ["MSQ",1,"B;D"],
+        ["NAT",1,"42000~43000 0.55~0.65"],
+        ["MCQ",2,"C A A C D A"],
+        ["MSQ",2,"B;D A;D A;C;D B;D"],
+        ["NAT",2,"62.0~65.0 16.00~19.00 71000~73000"]
+      ]}
+    ]},
+
+    /* ---------- 2025 (Session 8) ---------- */
+    2025: { session: 8, sections: [
+      {id:"GA", segments:[
+        ["MCQ",1,"D B B C A"],
+        ["MCQ",2,"A B C A C"]
+      ]},
+      {id:"XE-A", segments:[
+        ["MCQ",1,"D A D A A"],
+        ["NAT",1,"5 2"],
+        ["MCQ",2,"B D"],
+        ["MSQ",2,"A;C"],
+        ["NAT",2,"0.68~0.73"]
+      ]},
+      {id:"XE-B", segments:[
+        ["MCQ",1,"A A B A A B D A A"],
+        ["MCQ",2,"A A A A C"],
+        ["NAT",2,"71 4.80~5.00 1 0.50~0.60 -0.32 0.95~1.05 0.85~0.90 0.85~1.28"]
+      ]},
+      {id:"XE-E", segments:[
+        ["MCQ",1,"B C A C C A"],
+        ["NAT",1,"0.030~0.034 80 773~776"],
+        ["MCQ",2,"B"],
+        ["MSQ",2,"A;D C;D"],
+        ["NAT",2,"6.9~7.2 63~66 11.5~12.0 1515~1545 1.30~1.38 8.9~9.4 8.1~8.9 800 8.9~9.1 5300~5400"]
+      ]},
+      {id:"XE-G", segments:[
+        ["MCQ",1,"C B C C A A"],
+        ["MSQ",1,"A;C"],
+        ["NAT",1,"0.40~0.44 21"],
+        ["MCQ",2,"A B A C A"],
+        ["MSQ",2,"B;C A A;B;D B;C"],
+        ["NAT",2,"0.046~0.050 152~156 3.65~3.75 6.25~6.32"]
+      ]}
+    ]},
+
+    /* ---------- 2024 (Session 6) ---------- */
+    2024: { session: 6, sections: [
+      {id:"GA", segments:[
+        ["MCQ",1,"C A A C B"],
+        ["MCQ",2,"C C D A A"]
+      ]},
+      {id:"XE-A", segments:[
+        ["MCQ",1,"C D A B"],
+        ["NAT",1,"12 2 0.42~0.55"],
+        ["MCQ",2,"A"],
+        ["MSQ",2,"B;C;D"],
+        ["NAT",2,"3 2"]
+      ]},
+      {id:"XE-B", segments:[
+        ["MCQ",1,"B B C C A C D D"],
+        ["NAT",1,"300"],
+        ["MCQ",2,"A D A D"],
+        ["NAT",2,"0.09~0.11 4 0.1 635~637 6.00~6.50 8 5 7.85~8.11 0.30~0.35"]
+      ]},
+      {id:"XE-E", segments:[
+        ["MCQ",1,"C B C A C"],
+        ["MSQ",1,"A B;C"],
+        ["NAT",1,"88 0.249~0.251"],
+        ["MCQ",2,"C D C B D B"],
+        ["NAT",2,"28 0 49~51 271.50~272.50 10.50~11.50 359~361 40.000~44.500"]
+      ]},
+      {id:"XE-G", segments:[
+        ["MCQ",1,"C D C C A D C C"],
+        ["NAT",1,"90"],
+        ["MCQ",2,"B A A"],
+        ["MSQ",2,"B;D B;D A;B A;C;D A;C A;B C;D"],
+        ["NAT",2,"1.50~1.60 3 6.05~6.18"]
+      ]}
+    ]},
+
+    /* ---------- 2023 (Session 5) ---------- */
+    2023: { session: 5, sections: [
+      {id:"GA", segments:[
+        ["MCQ",1,"D C D C B"],
+        ["MCQ",2,"MTA A D A D"]
+      ]},
+      {id:"XE-A", segments:[
+        ["MCQ",1,"A A A C A"],
+        ["NAT",1,"2.60~2.65 3"],
+        ["MCQ",2,"B A"],
+        ["NAT",2,"0.26~0.30 2"]
+      ]},
+      {id:"XE-B", segments:[
+        ["MCQ",1,"B B C C D A C C"],
+        ["MSQ",1,"A;C"],
+        ["MCQ",2,"A C C B"],
+        ["MSQ",2,"C;D"],
+        ["NAT",2,"183.0~185.0 820 2.60~2.75 430~460 18.5~19.5 1.10~1.20 0.32~0.34 2.2~2.4"]
+      ]},
+      {id:"XE-E", segments:[
+        ["MCQ",1,"D D A B C D"],
+        ["NAT",1,"20.5~21.5 420 4389~4392"],
+        ["MCQ",2,"D A B C"],
+        ["NAT",2,"85.0~88.0 2975~2980 0.90~0.95 8.00~8.30 2.45~2.55 67.3~69.3 0.262~0.290 1.6~1.8 2337~2341"]
+      ]},
+      {id:"XE-G", segments:[
+        ["MCQ",1,"A B D B C D"],
+        ["NAT",1,"92.0~93.0 132~134 0.75~0.90"],
+        ["MCQ",2,"A A B C A D A"],
+        ["MSQ",2,"A;D B;C;D"],
+        ["NAT",2,"5.20~6.20 13.00~14.50 0.32~0.41 1.80~2.20"]
+      ]}
+    ]},
+
+    /* ---------- 2022 (Session 6), all sections ---------- */
+    2022: { session: 6, sections: [
+      {id:"GA", segments:[
+        ["MCQ",1,"C B C D A"],
+        ["MCQ",2,"B D D D C"]
+      ]},
+      {id:"XE-A", segments:[
+        ["MCQ",1,"C C B"],
+        ["NAT",1,"36 4 2 0.066~0.068"],
+        ["MCQ",2,"C A"],
+        ["NAT",2,"2 3"]
+      ]},
+      {id:"XE-B", segments:[
+        ["MCQ",1,"B A A"],
+        ["MSQ",1,"A;B A;D A;D B;D A;B;C"],
+        ["NAT",1,"6.95~7.20"],
+        ["MCQ",2,"A C D C"],
+        ["MSQ",2,"C;D"],
+        ["NAT",2,"374~376 MTA 5.60~5.70 0.24~0.26 1.380~1.390 0.74~0.78 5.1~5.2 0.39~0.41"]
+      ]},
+      {id:"XE-C", segments:[
+        ["MCQ",1,"B C C A C D"],
+        ["MSQ",1,"B;C"],
+        ["NAT",1,"4232~4249 2.20~2.30"],
+        ["MCQ",2,"C C D C C A"],
+        ["MSQ",2,"A;C"],
+        ["NAT",2,"0.5 9.7~11.2 0.057~0.062 0.45~0.47 1.40~1.43 5.64~5.73"]
+      ]},
+      {id:"XE-D", segments:[
+        ["MCQ",1,"A C A B A B C"],
+        ["NAT",1,"1.9~2.1 19~21"],
+        ["MCQ",2,"A D A A B A"],
+        ["NAT",2,"295~305 39~41 0.9~1.1 79~81 5990~6010 123~127 148~152"]
+      ]},
+      {id:"XE-E", segments:[
+        ["MCQ",1,"C A B B"],
+        ["NAT",1,"750.00~756.00 79.00~80.00 254.00~255.00 25 300"],
+        ["MCQ",2,"C A B A B C"],
+        ["NAT",2,"0.20~0.24 132.00~134.00 4.50~4.65 0.0160~0.0165 0.13~0.15 15~17 21.00~22.00"]
+      ]},
+      {id:"XE-F", segments:[
+        ["MCQ",1,"B C A C D B"],
+        ["MSQ",1,"A;C;D B;C;D"],
+        ["NAT",1,"2"],
+        ["MCQ",2,"A C B D B D A"],
+        ["NAT",2,"1.04~1.14 2.1~2.5 0.71~0.75 2.1~2.4 12~14 5.2~5.6"]
+      ]},
+      {id:"XE-G", segments:[
+        ["MCQ",1,"A D D"],
+        ["MSQ",1,"B;D A;C;D B;C"],
+        ["NAT",1,"5.5~6.0 79.50~81.50 25~28"],
+        ["MCQ",2,"C A D A C"],
+        ["MSQ",2,"A;C;D A;C A;B;D A;C"],
+        ["NAT",2,"19.0~20.5 1700~1800 73.00~84.00 0.017~0.021"]
+      ]},
+      {id:"XE-H", segments:[
+        ["MCQ",1,"A B C A D B"],
+        ["MSQ",1,"B;D"],
+        ["NAT",1,"0.08~0.12 0.22~0.24"],
+        ["MCQ",2,"A A B C"],
+        ["MSQ",2,"B;C A;B;D B;D A;D"],
+        ["NAT",2,"4.9~5.1 9~11 49~51 2.8~3.0 249~252"]
+      ]}
+    ]},
+
+    /* ---------- 2021 (Session 6) ---------- */
+    2021: { session: 6, sections: [
+      {id:"GA", segments:[
+        ["MCQ",1,"A B B B C"],
+        ["MCQ",2,"C A C A C"]
+      ]},
+      {id:"XE-A", segments:[
+        ["MCQ",1,"D C B"],
+        ["NAT",1,"0.5 0.5 0.665~0.668 0.375"],
+        ["MCQ",2,"D A"],
+        ["NAT",2,"4 0.32"]
+      ]},
+      {id:"XE-B", segments:[
+        ["MCQ",1,"C D C B D B B A"],
+        ["NAT",1,"2.9~3.1"],
+        ["MCQ",2,"A D B"],
+        ["NAT",2,"6.0~6.5 0.9~1.1 1.7~1.9 12.9~13.1 3.9~4.1 10.5~12.0 48.0~52.0 17.5~19.5 182.0~192.0 18.5~20.0"]
+      ]},
+      {id:"XE-E", segments:[
+        ["MCQ",1,"C B C D B C C"],
+        ["MSQ",1,"B;C"],
+        ["NAT",1,"159.00~162.00"],
+        ["MCQ",2,"B A C A"],
+        ["NAT",2,"100.79~111.39 0.300~0.330 12.1~13.0 418.0~422.0 320.0~323.0 56.80~62.78 86.66~95.78 773.0~775.0 59.0~61.0"]
+      ]},
+      {id:"XE-G", segments:[
+        ["MCQ",1,"B D A B B D D C D"],
+        ["MCQ",2,"A B B"],
+        ["MSQ",2,"A;D A;B A;C A;B;D A;B A;C A;C"],
+        ["NAT",2,"1900~1910 0.135~0.150 2.20~2.40"]
+      ]}
+    ]}
+  }
+};
+
+/* ================= MARKING SCHEME =================
+   DA (Format A): Q1-5 and Q11-35 = 1 mark; Q6-10 and Q36-65 = 2 marks.
+   XE (Format B): marks are written in the data, per segment.
+   Penalty (all papers): MCQ wrong = -1/3 (1 mark) or -2/3 (2 marks). MSQ and NAT: none, and no partial marks.
+   MTA questions: any answer gets full marks, no penalty.
+   Scores are tracked in thirds of a mark ("units") so totals stay exact. */
+function markOf(n){ return ((n >= 6 && n <= 10) || n >= 36) ? 2 : 1; }
+function penaltyUnits(q){ return (q.type === "MCQ" && !q.ans.mta) ? q.marks : 0; } // 1 unit = 1/3 mark
+
+/* ================= HELPERS ================= */
+function parseTok(type, tok){
+  if (tok === "MTA") return {label:"MTA (marks to all) - any answer", ans:{mta:true}};
+  if (type === "MSQ"){ const a = tok.split(";"); return {label:a.join(", "), ans:a}; }
+  if (type === "NAT"){
+    const p = tok.split("~");
+    return {label: p.length > 1 ? `${p[0]} to ${p[1]}` : tok,
+            ans: {lo: parseFloat(p[0]), hi: parseFloat(p[1] ?? p[0])}};
+  }
+  return {label:tok, ans:tok};
+}
+
+/* Turns a KEYS entry into {sections:[{id,name,req,qs}], multi, qs} */
+const paperCache = {};
+function buildPaper(subjectId, year){
+  const k = `${subjectId}-${year}`;
+  if (k in paperCache) return paperCache[k];
+  const raw = KEYS[subjectId]?.[year];
+  if (!raw) return (paperCache[k] = null);
+
+  const sections = [];
+  if (raw.sections){
+    raw.sections.forEach(sec=>{
+      const info = SECTION_INFO[subjectId]?.[sec.id] || {name:sec.id, req:""};
+      const qs = [];
+      let n = 0;                       // numbering restarts at Q1 in every section
+      sec.segments.forEach(([type, marks, str])=>{
+        str.trim().split(/\s+/).forEach(tok=>{
+          n++;
+          qs.push({n, type, marks, section:sec.id, ...parseTok(type, tok)});
+        });
+      });
+      sections.push({id:sec.id, name:info.name, req:info.req, qs});
+    });
+  } else {
+    const qs = [];
+    let n = 0;
+    raw.segments.forEach(([type, str])=>{
+      str.trim().split(/\s+/).forEach(tok=>{
+        n++;
+        qs.push({n, type, marks:markOf(n), section:"ALL", ...parseTok(type, tok)});
+      });
+    });
+    sections.push({id:"ALL", name:"Full paper", req:"", qs});
+  }
+  return (paperCache[k] = {sections, multi: sections.length > 1, qs: sections.flatMap(s => s.qs)});
+}
+
+function negText(q){
+  if (q.ans.mta) return "MTA · no negative";
+  if (penaltyUnits(q) === 0) return "No negative";
+  return q.marks === 2 ? "−2/3 if wrong" : "−1/3 if wrong";
+}
+function fmtUnits(u){
+  if (u === 0) return "0";
+  const a = Math.abs(u), whole = Math.floor(a/3), rem = a % 3;
+  const body = [whole ? String(whole) : "", rem ? `${rem}/3` : ""].filter(Boolean).join(" ");
+  return (u < 0 ? "−" : "+") + body;
+}
+function fmtScore(units){ return (units/3).toFixed(2); }
+const sumMarks = qs => qs.reduce((s,q)=>s+q.marks, 0);
+
+/* ================= QUIZ PROGRESS (kept while navigating, and across reloads) =================
+   One saved quiz per paper (DA) or per section (XE). */
+const LS_KEY = "gate2027-quiz-v3";   // bumped because XE question numbering changed
+let quizStore = (()=>{ try{ return JSON.parse(localStorage.getItem(LS_KEY)) || {}; }catch(e){ return {}; } })();
+function saveStore(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(quizStore)); }catch(e){} }
+function getStore(key){ return (quizStore[key] ||= {a:{}, finished:false}); }
+function storeKey(subjectId, year, P, sec){
+  return P.multi ? `${subjectId}-${year}-${sec.id}` : `${subjectId}-${year}`;
+}
+
+function quizSummary(subjectId, year, secId){
+  const P = buildPaper(subjectId, year);
+  if (!P) return null;
+  const sec = P.sections.find(s => s.id === secId) || P.sections[0];
+  const qs = sec.qs;
+  const S = quizStore[storeKey(subjectId, year, P, sec)];
+  let answered = 0, units = 0, right = 0, wrong = 0;
+  if (S) qs.forEach(q=>{
+    const r = S.a[q.n];
+    if (r){ answered++; units += r.units; r.correct ? right++ : wrong++; }
+  });
+  const completed = !!S && (S.finished || answered === qs.length);
+  const status = completed ? "done" : (answered > 0 ? "prog" : "new");
+  return {total: qs.length, maxMarks: sumMarks(qs), answered, units, right, wrong, status};
+}
+
+const $app = document.getElementById("app");
+const state = { view:"subjects", subject:null, year:null, section:null };
+let resumeEl = null;
+
+function el(tag, attrs={}, ...kids){
+  const e = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs)){
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  kids.flat().forEach(c => e.append(c));
+  return e;
+}
+function go(view, patch={}){
+  Object.assign(state, {view}, patch);
+  resumeEl = null;
+  render();
+  window.scrollTo(0,0);
+  if (state.view === "quiz" && resumeEl){
+    requestAnimationFrame(()=> resumeEl.scrollIntoView({block:"center"}));
+  }
+}
+
+function crumbs(){
+  const parts = [el("button",{onclick:()=>go("subjects",{subject:null,year:null,section:null})},"Subjects")];
+  if (state.subject){
+    parts.push(" / ");
+    parts.push(el("button",{onclick:()=>go("years",{year:null,section:null})}, state.subject.short));
+  }
+  if (state.year){
+    parts.push(" / ");
+    parts.push(el("button",{onclick:()=>go("options")}, String(state.year)));
+  }
+  if (state.view === "key")  parts.push(" / Answer Key");
+  if (state.view === "quiz") parts.push(" / Practice Quiz" + (state.section ? ` / ${state.section}` : ""));
+  return el("div",{class:"crumbs"}, parts);
+}
+
+/* ================= VIEWS ================= */
+function viewSubjects(){
+  return el("section",{},
+    el("h2",{},"Choose your GATE subject"),
+    el("div",{class:"grid"},
+      SUBJECTS.map(s => el("button",{class:"card",onclick:()=>go("years",{subject:s,year:null,section:null})},
+        s.short, el("small",{}, s.name)))
+    )
+  );
+}
+
+function viewYears(){
+  return el("section",{},
+    crumbs(),
+    el("button",{class:"back",onclick:()=>go("subjects",{subject:null,year:null,section:null})},"← Change subject"),
+    el("h2",{}, `${state.subject.short} previous-year papers`),
+    el("div",{class:"grid"},
+      state.subject.years.map(y => el("button",{class:"card",onclick:()=>go("options",{year:y,section:null})}, `GATE ${y}`,
+        el("small",{}, KEYS[state.subject.id]?.[y] ? "Answer key available" : "Answer key not added yet")))
+    )
+  );
+}
+
+/* one Practice Quiz card, with its live status line underneath */
+function quizEntry(secId, title, sub){
+  const sm = quizSummary(state.subject.id, state.year, secId);
+  let statusEl = "";
+  if (sm && sm.status !== "new"){
+    const done = sm.status === "done";
+    statusEl = el("div",{class:"qstatus " + (done ? "done" : "prog")},
+      el("span",{class:"tag"}, done ? "Completed" : "In progress"),
+      " · ",
+      el("span",{class:"sc"}, `${fmtScore(sm.units)} / ${sm.maxMarks} marks`),
+      el("span",{class:"ct"}, ` · ${sm.answered}/${sm.total} answered`));
+  }
+  const btn = el("button",{class:"card",onclick:()=>go("quiz",{section:secId})}, title,
+    el("small",{}, sm && sm.status === "prog" ? "Tap to continue" : sub));
+  return el("div",{class:"cardwrap"}, btn, statusEl);
+}
+
+function viewOptions(){
+  const sid = state.subject.id;
+  const P = buildPaper(sid, state.year);
+
+  const keyBtn = el("button",{class:"card",onclick:()=>go("key")}, "Answer Key",
+    el("small",{}, P && P.multi ? "One page, divided by sections" : "All answers hidden until you tap"));
+
+  const paperUrl = PAPERS[sid]?.[state.year];
+  const paperBtn = paperUrl
+    ? el("a",{class:"card",href:paperUrl,download:""}, "Download Question Paper",
+        el("small",{}, "PDF of the GATE paper"))
+    : "";
+
+  const wrap = el("section",{},
+    crumbs(),
+    el("button",{class:"back",onclick:()=>go("years",{year:null,section:null})},"← Back to years"),
+    el("h2",{}, `${state.subject.short} · GATE ${state.year}`));
+
+  if (P && P.multi){
+    // sectioned paper: key + download, then one separate quiz per section
+    wrap.append(el("div",{class:"grid"}, keyBtn, paperBtn));
+    wrap.append(el("div",{class:"section-title"}, "Practice Quiz · choose a section"));
+    wrap.append(el("div",{class:"grid"},
+      P.sections.map(sec => quizEntry(sec.id, `${sec.id} · ${sec.name}`,
+        `${sec.qs.length} questions · ${sumMarks(sec.qs)} marks · ${sec.req}`))
+    ));
+  } else {
+    wrap.append(el("div",{class:"grid"},
+      keyBtn,
+      quizEntry(null, "Practice Quiz", "Live score with negative marking"),
+      paperBtn));
+  }
+  return wrap;
+}
+
+function viewKey(){
+  const P = buildPaper(state.subject.id, state.year);
+  const wrap = el("section",{}, crumbs(),
+    el("button",{class:"back",onclick:()=>go("options")},"← Back"),
+    el("h2",{}, `${state.subject.short} · GATE ${state.year} · Answer Key`));
+
+  if (!P){
+    wrap.append(el("div",{class:"empty"},
+      `The ${state.subject.short} ${state.year} answer key hasn't been added yet.`));
+    return wrap;
+  }
+
+  wrap.append(el("div",{class:"note"},
+    `${P.qs.length} questions` + (P.multi ? ` in ${P.sections.length} sections` : ` · ${sumMarks(P.qs)} marks`) +
+    ". Tap a question number to reveal its answer; tap again to hide it. " +
+    "MSQ: full marks only if all correct options are selected. NAT: any value in the range is accepted. " +
+    "MTA: marks to all, any answer is accepted."));
+
+  // jump links between sections
+  if (P.multi){
+    wrap.append(el("div",{class:"chips"},
+      P.sections.map(sec => el("button",{class:"chip",onclick:()=>{
+        document.getElementById("sec-" + sec.id).scrollIntoView({behavior:"smooth", block:"start"});
+      }}, sec.id))));
+  }
+
+  const titles = {MCQ:"Multiple Choice (MCQ)", MSQ:"Multiple Select (MSQ)", NAT:"Numerical Answer (NAT)"};
+
+  P.sections.forEach(sec=>{
+    if (P.multi){
+      wrap.append(el("div",{class:"sec-head",id:"sec-" + sec.id},
+        el("h3",{}, `${sec.id} · ${sec.name}`),
+        el("span",{}, `${sec.qs.length} questions · ${sumMarks(sec.qs)} marks · ${sec.req}`)));
+    }
+    let lastGroup = null, grid = null;
+    sec.qs.forEach(q=>{
+      if (q.type !== lastGroup){
+        wrap.append(el("div",{class:"section-title"}, titles[q.type]));
+        grid = el("div",{class:"qgrid"});
+        wrap.append(grid);
+        lastGroup = q.type;
+      }
+      // each tile has its own independent state
+      const ans = el("span",{class:"ans"}, q.label);
+      ans.hidden = true;
+      const btn = el("button",{class:"q","aria-pressed":"false","aria-label":`Question ${q.n}, ${q.marks} marks`},
+        el("span",{class:"num"}, `Q${q.n}`),
+        el("span",{class:"mk"}, `${q.marks} ${q.marks === 1 ? "mark" : "marks"}`),
+        el("span",{class:"neg" + (penaltyUnits(q) ? " warn" : "")}, negText(q)),
+        ans);
+      btn.addEventListener("click", ()=>{
+        const show = btn.getAttribute("aria-pressed") !== "true";
+        btn.setAttribute("aria-pressed", String(show));
+        ans.hidden = !show;
+      });
+      grid.append(btn);
+    });
+  });
+  return wrap;
+}
+
+/* ================= PRACTICE QUIZ ================= */
+function viewQuiz(){
+  const P = buildPaper(state.subject.id, state.year);
+  const sec = P ? (P.sections.find(s => s.id === state.section) || P.sections[0]) : null;
+  const wrap = el("section",{}, crumbs(),
+    el("button",{class:"back",onclick:()=>go("options")},"← Back"),
+    el("h2",{}, `${state.subject.short} · GATE ${state.year} · Practice Quiz`));
+
+  if (!P){
+    wrap.append(el("div",{class:"empty"},
+      `The ${state.subject.short} ${state.year} answer key hasn't been added yet, so the quiz isn't available.`));
+    return wrap;
+  }
+  if (P.multi){
+    wrap.append(el("div",{class:"subtitle"}, `${sec.id} · ${sec.name} · ${sumMarks(sec.qs)} marks`));
+  }
+
+  const qs = sec.qs;
+  const key = storeKey(state.subject.id, state.year, P, sec);
+  const S = getStore(key);
+
+  const badge = el("div",{class:"score","aria-live":"polite"});
+  const finishBtn = el("button",{class:"btn",onclick:()=>{
+    if (confirm("Finish this quiz? Unanswered questions will be left unscored.")){
+      S.finished = true; saveStore(); go("quiz");
+    }
+  }}, "Finish quiz");
+
+  function refresh(){
+    const sm = quizSummary(state.subject.id, state.year, sec.id);
+    const label = {done:"Completed", prog:"In progress", new:"Not started"}[sm.status];
+    badge.replaceChildren(
+      el("div",{}, el("span",{class:"s-val"}, fmtScore(sm.units)), el("span",{class:"s-max"}, ` / ${sm.maxMarks}`)),
+      el("div",{class:"s-sub"},
+        el("span",{class:"g"}, `✔ ${sm.right}`), " · ", el("span",{class:"r"}, `✘ ${sm.wrong}`),
+        ` · ${sm.answered}/${sm.total} answered`),
+      el("div",{class:"s-state " + sm.status}, label));
+    finishBtn.hidden = sm.status === "done";
+  }
+
+  wrap.append(badge);
+  wrap.append(el("div",{class:"toolbar"},
+    finishBtn,
+    el("button",{class:"btn",onclick:()=>{
+      if (confirm("Restart this quiz and clear your score?")){
+        delete quizStore[key]; saveStore(); go("quiz");
+      }
+    }},"↻ Restart quiz")));
+  wrap.append(el("div",{class:"note"},
+    "The PDFs hold only the answer keys, so open the question paper alongside and pick or type the answer here."));
+
+  const titles = {MCQ:"Multiple Choice (MCQ)", MSQ:"Multiple Select (MSQ)", NAT:"Numerical Answer (NAT)"};
+  let lastGroup = null;
+  const locked = S.finished;
+  let firstOpen = null;
+
+  qs.forEach(q=>{
+    if (q.type !== lastGroup){
+      wrap.append(el("div",{class:"section-title"}, titles[q.type]));
+      lastGroup = q.type;
+    }
+    const card = buildCard(q, S, refresh, locked);
+    if (!firstOpen && !S.a[q.n] && !locked) firstOpen = card;
+    wrap.append(card);
+  });
+
+  if (firstOpen && qs.some(q => S.a[q.n])){
+    firstOpen.classList.add("resume");
+    resumeEl = firstOpen;
+  }
+
+  refresh();
+  return wrap;
+}
+
+function buildCard(q, S, refresh, finished){
+  const mta = !!q.ans.mta;
+  const st = el("span",{class:"st"}, "Not answered");
+  const fb = el("div",{class:"fb"});
+  const head = el("div",{class:"qhead"},
+    el("span",{class:"n"}, `Q${q.n}`),
+    el("span",{class:"m"}, `${q.marks} ${q.marks === 1 ? "mark" : "marks"}`),
+    el("span",{class:"ng" + (penaltyUnits(q) ? " warn" : "")}, `${q.type}${mta ? " · MTA" : ""} · ${negText(q)}`),
+    st);
+  const body = el("div",{});
+  const card = el("div",{class:"qcard"}, head, body, fb);
+  let show = ()=>{};
+
+  function paint(res){
+    show(res);
+    st.textContent = res.correct ? "Correct" : "Incorrect";
+    st.className = "st " + (res.correct ? "good" : "bad");
+    fb.className = "fb " + (res.correct ? "good" : "bad");
+    fb.textContent = res.correct
+      ? `Correct ${fmtUnits(res.units)} marks` + (mta ? " · MTA question: marks to all" : "")
+      : `Incorrect ${fmtUnits(res.units)} marks · Answer: ${q.label}`;
+  }
+  function settle(res){
+    S.a[q.n] = res;
+    saveStore();
+    paint(res);
+    refresh();
+  }
+  const score = ok => ok ? 3*q.marks : -penaltyUnits(q);
+
+  if (q.type === "MCQ"){
+    const opts = ["A","B","C","D"].map(L => el("button",{class:"opt","data-l":L}, L));
+    show = res => opts.forEach(b=>{
+      b.disabled = true;
+      if (mta){ if (b.dataset.l === res.choice) b.classList.add("right"); }
+      else if (b.dataset.l === q.ans) b.classList.add("right");
+      else if (b.dataset.l === res.choice) b.classList.add("wrong");
+    });
+    opts.forEach(b => b.addEventListener("click", ()=>{
+      if (S.a[q.n]) return;
+      const ok = mta || b.dataset.l === q.ans;
+      settle({correct: ok, units: score(ok), choice: b.dataset.l});
+    }));
+    body.append(el("div",{class:"opts"}, opts));
+  }
+
+  else if (q.type === "MSQ"){
+    const picked = new Set();
+    const opts = ["A","B","C","D"].map(L => el("button",{class:"opt","data-l":L,"aria-pressed":"false"}, L));
+    const submit = el("button",{class:"btn primary",disabled:""}, "Submit");
+    show = res => {
+      opts.forEach(b=>{
+        const L = b.dataset.l, inKey = !mta && q.ans.includes(L), chosen = res.choice.includes(L);
+        b.disabled = true;
+        b.setAttribute("aria-pressed", String(chosen));
+        if (inKey || (mta && chosen)) b.classList.add("right");
+        else if (chosen) b.classList.add("wrong");
+      });
+      submit.disabled = true;
+    };
+    opts.forEach(b => b.addEventListener("click", ()=>{
+      if (S.a[q.n]) return;
+      const L = b.dataset.l;
+      picked.has(L) ? picked.delete(L) : picked.add(L);
+      b.setAttribute("aria-pressed", String(picked.has(L)));
+      submit.disabled = picked.size === 0;
+    }));
+    submit.addEventListener("click", ()=>{
+      if (S.a[q.n] || picked.size === 0) return;
+      const choice = [...picked].sort();
+      const ok = mta || (choice.length === q.ans.length && choice.every(x => q.ans.includes(x)));
+      settle({correct: ok, units: score(ok), choice});
+    });
+    body.append(el("div",{class:"opts"}, opts), el("div",{style:"margin-top:10px"}, submit));
+  }
+
+  else { // NAT
+    const input = el("input",{type:"text",inputmode:"decimal",placeholder:"Type your answer","aria-label":`Answer for question ${q.n}`});
+    const submit = el("button",{class:"btn primary"}, "Submit");
+    show = res => { input.value = res.choice; input.disabled = true; submit.disabled = true; };
+    function check(){
+      if (S.a[q.n]) return;
+      const raw = input.value.trim();
+      const v = Number(raw);
+      if (raw === "" || Number.isNaN(v)){
+        fb.className = "fb hint"; fb.textContent = "Enter a number first."; return;
+      }
+      const eps = 1e-9;
+      const ok = mta ? true : (v >= q.ans.lo - eps && v <= q.ans.hi + eps);
+      settle({correct: ok, units: score(ok), choice: raw});
+    }
+    submit.addEventListener("click", check);
+    input.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+    body.append(el("div",{class:"natrow"}, input, submit));
+  }
+
+  if (S.a[q.n]) paint(S.a[q.n]);
+  else if (finished){
+    card.querySelectorAll("button,input").forEach(x => x.disabled = true);
+    st.textContent = "Skipped";
+  }
+  return card;
+}
+
+function render(){
+  $app.replaceChildren(
+    state.view === "subjects" ? viewSubjects() :
+    state.view === "years"    ? viewYears()    :
+    state.view === "options"  ? viewOptions()  :
+    state.view === "key"      ? viewKey()      : viewQuiz()
+  );
+}
+render();
+</script>
+</body>
+</html>
