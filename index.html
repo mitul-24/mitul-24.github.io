@@ -101,7 +101,7 @@
   .fb.good{color:var(--ok)} .fb.bad{color:var(--bad)} .fb.hint{color:var(--warn)}
   .remark{margin:0 0 16px}
   .remark label{display:block;color:var(--muted);font-size:.85rem;margin-bottom:4px}
-  .remark textarea{width:100%;max-width:420px;min-height:56px;resize:vertical;background:var(--card);
+  .remark textarea{max-width:100%;min-height:56px;resize:None;overflow:hidden;background:var(--card);
     color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:inherit;font-size:.9rem}
   .remark textarea:focus{outline:none;border-color:var(--accent)}
   .remark small{display:block;color:var(--ok);font-size:.75rem;min-height:1em;margin-top:2px}
@@ -576,11 +576,23 @@ const REMARK_KEY = "gate2027-remarks-v1";
 function loadRemarks(){ try{ return JSON.parse(localStorage.getItem(REMARK_KEY)) || {}; }catch(e){ return {}; } }
 function remarkBox(id){
   const all = loadRemarks();
-  const ta = el("textarea",{maxlength:"500",placeholder:"e.g. Done XE-A and XE-B, XE-G left. Weak in thermodynamics."});
+  const ta = el("textarea",{maxlength:"500",rows:"2",placeholder:"e.g. Done XE-A and XE-B"});
   const msg = el("small",{});
   ta.value = all[id] || "";
+
+  const MIN_W = 28, MAX_W = 60;   // width in characters
+
+  // widen for the longest line, then grow/shrink height to fit
+  const fit = ()=>{
+    const longest = ta.value.split("\n").reduce((m, line) => Math.max(m, line.length), 0);
+    ta.style.width = Math.min(MAX_W, Math.max(MIN_W, longest + 2)) + "ch";
+    ta.style.height = "auto";
+    ta.style.height = ta.scrollHeight + "px";
+  };
+
   let t;
   ta.addEventListener("input", ()=>{
+    fit();
     clearTimeout(t);
     t = setTimeout(()=>{
       const r = loadRemarks();
@@ -588,8 +600,12 @@ function remarkBox(id){
       try{ localStorage.setItem(REMARK_KEY, JSON.stringify(r)); msg.textContent = "Saved"; }catch(e){ msg.textContent = "Could not save"; }
     }, 400);
   });
+
+  // size correctly for a saved remark once the box is on the page
+  requestAnimationFrame(fit);
   return el("div",{class:"remark"}, el("label",{}, "My remark"), ta, msg);
 }
+
 
 /* ================= VIEWS ================= */
 function viewSubjects(){
