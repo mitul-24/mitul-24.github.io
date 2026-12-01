@@ -99,6 +99,12 @@
   .natrow input:disabled{opacity:.8}
   .fb{margin-top:10px;font-size:.9rem;min-height:1.2em}
   .fb.good{color:var(--ok)} .fb.bad{color:var(--bad)} .fb.hint{color:var(--warn)}
+  .remark{margin:0 0 16px}
+  .remark label{display:block;color:var(--muted);font-size:.85rem;margin-bottom:4px}
+  .remark textarea{width:100%;max-width:420px;min-height:56px;resize:vertical;background:var(--card);
+    color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:inherit;font-size:.9rem}
+  .remark textarea:focus{outline:none;border-color:var(--accent)}
+  .remark small{display:block;color:var(--ok);font-size:.75rem;min-height:1em;margin-top:2px}
 </style>
 </head>
 <body>
@@ -565,6 +571,26 @@ function crumbs(){
   return el("div",{class:"crumbs"}, parts);
 }
 
+/* ================= MY REMARKS (per subject + year) ================= */
+const REMARK_KEY = "gate2027-remarks-v1";
+function loadRemarks(){ try{ return JSON.parse(localStorage.getItem(REMARK_KEY)) || {}; }catch(e){ return {}; } }
+function remarkBox(id){
+  const all = loadRemarks();
+  const ta = el("textarea",{maxlength:"500",placeholder:"e.g. Done XE-A and XE-B, XE-G left. Weak in thermodynamics."});
+  const msg = el("small",{});
+  ta.value = all[id] || "";
+  let t;
+  ta.addEventListener("input", ()=>{
+    clearTimeout(t);
+    t = setTimeout(()=>{
+      const r = loadRemarks();
+      if (ta.value.trim()) r[id] = ta.value; else delete r[id];
+      try{ localStorage.setItem(REMARK_KEY, JSON.stringify(r)); msg.textContent = "Saved"; }catch(e){ msg.textContent = "Could not save"; }
+    }, 400);
+  });
+  return el("div",{class:"remark"}, el("label",{}, "My remark"), ta, msg);
+}
+
 /* ================= VIEWS ================= */
 function viewSubjects(){
   return el("section",{},
@@ -623,6 +649,8 @@ function viewOptions(){
     el("button",{class:"back",onclick:()=>go("years",{year:null,section:null})},"← Back to years"),
     el("h2",{}, `${state.subject.short} · GATE ${state.year}`));
 
+  wrap.append(remarkBox(`${sid}-${state.year}`));   // <-- NEW LINE
+
   if (P && P.multi){
     // sectioned paper: key + download, then one separate quiz per section
     wrap.append(el("div",{class:"grid"}, keyBtn, paperBtn));
@@ -639,6 +667,7 @@ function viewOptions(){
   }
   return wrap;
 }
+
 
 function viewKey(){
   const P = buildPaper(state.subject.id, state.year);
